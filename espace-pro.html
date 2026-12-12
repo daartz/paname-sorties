@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace pro : gérez vos publications — Paname Sorties</title>
+<meta name="description" content="Professionnels : publiez et gérez vos sorties datées à Paris et en Île-de-France.">
+<meta name="theme-color" content="#fbfaf7">
+<meta name="color-scheme" content="light">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="robots" content="noindex,follow">
+<link rel="stylesheet" href="style.css">
+<script src="perso.js" defer></script>
+
+</head>
+<body data-racine="">
+<header class="top"><div class="bar">
+<a class="logo" href="index.html">Paname <span>Sorties</span></a>
+<nav><a class="" href="cette-semaine.html">Cette semaine</a><a class="" href="ce-week-end.html">Ce week-end</a><a class="hot" href="sorties-gratuites.html">Gratuit</a><a href="favoris.html" class="fav-nav">♥ <span id="nbfav"></span></a><button class="envies" data-perso>✨ Mes envies</button></nav>
+</div></header>
+<main class="wrap">
+<style>
+.ep{max-width:760px;margin:0 auto}
+.ep .carte-ep{background:#fff;border:1px solid #ece9f2;border-radius:18px;padding:18px;margin:0 0 16px}
+.ep label{display:block;font-weight:600;margin:10px 0 4px}
+.ep input[type=text],.ep input[type=email],.ep input[type=url],.ep input[type=number],.ep input[type=datetime-local],.ep select,.ep textarea{
+ width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid #d9d4e6;border-radius:10px;font:inherit;background:#fff}
+.ep textarea{min-height:140px}
+.ep .ligne{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.ep .ligne{grid-template-columns:1fr}}
+.ep .coche{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin-top:12px}
+.ep .aide{color:#6b6478;font-size:.9rem;margin:2px 0}
+.ep .msg{padding:10px 14px;border-radius:12px;margin:10px 0;display:none}
+.ep .msg.ok{display:block;background:#e9fbef;color:#185c33}.ep .msg.ko{display:block;background:#fdecec;color:#8a1f1f}
+.ep .pub{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;border-top:1px solid #f0edf5;padding:12px 0}
+.ep .pub:first-child{border-top:0}
+.ep .pub b{display:block}.ep .pub small{color:#6b6478}
+.ep .statut{display:inline-block;font-size:.85rem;padding:2px 10px;border-radius:99px;background:#f3f0fa;margin-top:4px}
+.ep .statut.publie{background:#e9fbef}.ep .statut.refuse{background:#fdecec}.ep .statut.retire{background:#f1f1f1}
+.ep .actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ep .actions button,.ep .lien-btn{border:1px solid #d9d4e6;background:#fff;border-radius:99px;padding:6px 12px;font:inherit;cursor:pointer}
+.ep .actions button.suppr{color:#8a1f1f}
+.ep .entete{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ep [hidden]{display:none!important}
+</style><section class="phead"><h1>🧑‍💼 Espace pro</h1>
+<p>Publiez et gérez vos sorties datées : spectacles, ateliers, soirées, dégustations, cours, offres limitées dans le temps.
+Chaque publication est relue avant sa mise en ligne (sous 48 h ouvrées).</p></section>
+<div class="ep">
+
+<div id="v-connexion" class="carte-ep" hidden>
+<h2>Connexion</h2>
+<p class="aide">Pas de mot de passe : saisissez votre e-mail, vous recevez un lien de connexion valable une heure. Le compte est créé à la première connexion.</p>
+<form id="f-connexion"><label for="c-email">E-mail professionnel</label>
+<input type="email" id="c-email" required autocomplete="email" placeholder="vous@votre-lieu.fr">
+<p><button class="btn go" type="submit">Recevoir mon lien de connexion</button></p></form>
+<div id="m-connexion" class="msg"></div>
+<p class="aide">En créant un espace, vous acceptez que vos publications soient relues et modifiées dans la forme (texte rédigé par notre équipe) avant publication, et que vos coordonnées servent uniquement à vous contacter à leur sujet. Voir la <a href="confidentialite.html">politique de confidentialité</a>.</p>
+</div>
+
+<div id="v-profil" class="carte-ep" hidden>
+<h2>Votre structure</h2>
+<form id="f-profil">
+<label for="p-nom">Nom du lieu ou de la structure *</label><input type="text" id="p-nom" required maxlength="120">
+<div class="ligne"><div><label for="p-site">Site web</label><input type="url" id="p-site" placeholder="https://"></div>
+<div><label for="p-tel">Téléphone (non publié)</label><input type="text" id="p-tel" maxlength="30"></div></div>
+<p><button class="btn go" type="submit">Enregistrer</button></p></form>
+<div id="m-profil" class="msg"></div>
+</div>
+
+<div id="v-espace" hidden>
+<div class="carte-ep"><div class="entete"><div><b id="e-nom"></b><br><small id="e-email"></small></div>
+<div class="actions"><button type="button" id="b-profil">Modifier ma structure</button><button type="button" id="b-deco">Se déconnecter</button></div></div></div>
+
+<div class="carte-ep"><div class="entete"><h2>Mes publications</h2><button class="btn go" type="button" id="b-nouvelle">+ Nouvelle publication</button></div>
+<div id="liste"><p class="aide">Chargement…</p></div></div>
+
+<div id="v-form" class="carte-ep" hidden>
+<h2 id="f-titre-h">Nouvelle publication</h2>
+<form id="f-pub">
+<label for="f-titre">Titre *</label><input type="text" id="f-titre" required minlength="5" maxlength="140">
+<div class="ligne"><div><label for="f-cat">Catégorie *</label><select id="f-cat" required><option value="concert">Concerts</option><option value="spectacle">Spectacles</option><option value="musee">Expos &amp; musées</option><option value="enfants">Enfants</option><option value="atelier">Ateliers</option><option value="conference">Conférences</option><option value="sport">Sport</option><option value="balade">Balades &amp; nature</option><option value="salon">Salons</option><option value="festival">Festivals</option><option value="soiree">Soirées</option><option value="cinema">Cinéma</option><option value="marche">Marchés</option><option value="autre">Autres sorties</option></select></div>
+<div><label for="f-lien">Lien billetterie ou page de l’événement</label><input type="url" id="f-lien" placeholder="https://"></div></div>
+<div class="ligne"><div><label for="f-debut">Début *</label><input type="datetime-local" id="f-debut" required></div>
+<div><label for="f-fin">Fin</label><input type="datetime-local" id="f-fin"></div></div>
+<label for="f-lieu">Lieu *</label><input type="text" id="f-lieu" required maxlength="140" placeholder="Nom du lieu">
+<label for="f-adresse">Adresse *</label><input type="text" id="f-adresse" required maxlength="200">
+<div class="ligne"><div><label for="f-cp">Code postal *</label><input type="text" id="f-cp" required pattern="(75|77|78|91|92|93|94|95)[0-9]{3}" title="Paris ou Île-de-France" inputmode="numeric"></div>
+<div><label for="f-ville">Ville *</label><input type="text" id="f-ville" required value="Paris" maxlength="80"></div></div>
+<label class="coche"><input type="checkbox" id="f-gratuit"> Entrée gratuite</label>
+<div class="ligne" id="z-prix"><div><label for="f-prix">Prix minimum (€)</label><input type="number" id="f-prix" min="0" step="0.5"></div>
+<div><label for="f-tarif">Détail du tarif</label><input type="text" id="f-tarif" maxlength="200" placeholder="Ex. 12 € / 8 € réduit"></div></div>
+<label for="f-desc">Description *</label>
+<p class="aide">Ce qui va se passer, pour qui, ce qu’il faut savoir. Notre équipe rédige la fiche à partir de ces éléments.</p>
+<textarea id="f-desc" required maxlength="4000"></textarea>
+<label for="f-image">Affiche ou photo (JPEG, PNG ou WebP, 3 Mo max.)</label><input type="file" id="f-image" accept="image/jpeg,image/png,image/webp">
+<p class="aide" id="f-image-actuelle"></p>
+<label class="coche"><input type="checkbox" id="f-certif" required> Je certifie organiser cet événement (ou être mandaté·e pour le faire) et détenir les droits sur l’image envoyée.</label>
+<p class="actions" style="justify-content:flex-start"><button class="btn go" type="submit" id="b-envoyer">Envoyer en relecture</button><button type="button" id="b-annuler">Annuler</button></p>
+</form>
+<div id="m-pub" class="msg"></div>
+</div>
+</div>
+<p class="aide">Une question ? <a href="mailto:contact@panamesorties.fr">contact@panamesorties.fr</a> · <a href="professionnels.html">Nos formules</a></p>
+</div>
+</main>
+<footer><div class="wrap">
+<div class="logo">Paname <span>Sorties</span></div>
+<p>Sélection, mise en forme et vérifications : Paname Sorties.</p>
+<p>Paname Sorties est un site indépendant, affilié à aucun des lieux et organisateurs cités, dont les noms et marques appartiennent à leurs titulaires. Les infos peuvent changer : vérifie toujours auprès de l'organisateur avant de te déplacer.</p>
+<p><a href="newsletter.html">Newsletter</a> · <a href="https://www.instagram.com/panamesorties/" rel="noopener" target="_blank">Instagram</a> · <a href="professionnels.html">Professionnels</a> · <a href="engagements.html">Nos engagements</a> · <a href="mentions-legales.html">Mentions légales</a> · <a href="confidentialite.html">Confidentialité</a> · <a href="sources-et-methode.html">Méthode et demande de retrait</a> · <a href="credits-photos.html">Crédits photos</a></p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+var C={"url": "https://dulgkdgvsldgvgvxolgh.supabase.co", "anon": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImR1bGdrZGd2c2xkZ3ZndnhvbGdoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY2MTUwOTAsImV4cCI6MjExMjE5MTA5MH0.S1Sm6CHiR8b_0JL7YPVMW6XehQbwGsSPjFqPIevL3Io", "retour": "https://panamesorties.fr/espace-pro.html", "cats": {"concert": "Concerts", "spectacle": "Spectacles", "musee": "Expos & mus\u00e9es", "enfants": "Enfants", "atelier": "Ateliers", "conference": "Conf\u00e9rences", "sport": "Sport", "balade": "Balades & nature", "salon": "Salons", "festival": "Festivals", "soiree": "Soir\u00e9es", "cinema": "Cin\u00e9ma", "marche": "March\u00e9s", "autre": "Autres sorties"}};
+if(!C.url||!window.supabase){document.getElementById('v-connexion').hidden=false;msg('m-connexion','Espace momentanément indisponible. Écrivez-nous par e-mail.',0);return;}
+var sb=window.supabase.createClient(C.url,C.anon,{auth:{persistSession:true,detectSessionInUrl:true,flowType:'implicit'}});
+var $=function(i){return document.getElementById(i)};
+var moi=null, pubs=[], edition=null;
+var STATUTS={en_attente:'⏳ En relecture',publie:'✅ En ligne',refuse:'❌ Refusée',retire:'🗃️ Retirée'};
+function msg(id,t,ok){var m=$(id);m.textContent=t;m.className='msg '+(ok?'ok':'ko');}
+function vue(v){['v-connexion','v-profil','v-espace'].forEach(function(x){$(x).hidden=(x!==v)});}
+function local(iso){if(!iso)return'';var d=new Date(iso),p=function(n){return String(n).padStart(2,'0')};
+ return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
+function quand(iso){return new Date(iso).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}
+
+async function demarrer(){
+ var r=await sb.auth.getSession(); var s=r.data.session;
+ if(!s){vue('v-connexion');return;}
+ moi=s.user; $('e-email').textContent=moi.email;
+ var p=await sb.from('pros').select('*').eq('id',moi.id).maybeSingle();
+ if(!p.data||!p.data.nom){vue('v-profil');return;}
+ remplirProfil(p.data); $('e-nom').textContent=p.data.nom; vue('v-espace'); charger();
+}
+function remplirProfil(p){$('p-nom').value=p.nom||'';$('p-site').value=p.site||'';$('p-tel').value=p.telephone||'';}
+
+$('f-connexion').onsubmit=async function(ev){ev.preventDefault();
+ var r=await sb.auth.signInWithOtp({email:$('c-email').value.trim(),options:{emailRedirectTo:C.retour}});
+ if(r.error)msg('m-connexion','Envoi impossible : '+r.error.message,0);
+ else msg('m-connexion','C’est parti : ouvrez le lien reçu par e-mail (pensez aux indésirables).',1);};
+
+$('f-profil').onsubmit=async function(ev){ev.preventDefault();
+ var r=await sb.from('pros').upsert({id:moi.id,nom:$('p-nom').value.trim(),site:$('p-site').value.trim(),telephone:$('p-tel').value.trim()});
+ if(r.error){msg('m-profil','Enregistrement impossible : '+r.error.message,0);return;}
+ $('e-nom').textContent=$('p-nom').value.trim(); vue('v-espace'); charger();};
+$('b-profil').onclick=function(){vue('v-profil');};
+$('b-deco').onclick=async function(){await sb.auth.signOut();location.reload();};
+
+async function charger(){
+ var r=await sb.from('publications').select('*').order('date_debut',{ascending:false});
+ var L=$('liste'); L.textContent='';
+ if(r.error){L.textContent='Chargement impossible : '+r.error.message;return;}
+ pubs=r.data;
+ if(!pubs.length){var p=document.createElement('p');p.className='aide';p.textContent='Aucune publication pour l’instant. Créez la première !';L.appendChild(p);return;}
+ pubs.forEach(function(x){
+  var d=document.createElement('div');d.className='pub';
+  var g=document.createElement('div');
+  var b=document.createElement('b');b.textContent=x.titre;g.appendChild(b);
+  var sm=document.createElement('small');sm.textContent=quand(x.date_debut)+' · '+x.lieu;g.appendChild(sm);
+  var st=document.createElement('div');st.className='statut '+x.statut;
+  st.textContent=STATUTS[x.statut]+(x.statut==='refuse'&&x.motif_refus?' : '+x.motif_refus:'')+(x.partenaire?' · ⭐ Partenaire':'');
+  g.appendChild(st);d.appendChild(g);
+  var a=document.createElement('div');a.className='actions';
+  bouton(a,'Modifier',function(){ouvrir(x)});
+  if(x.statut!=='retire')bouton(a,'Retirer',async function(){await sb.from('publications').update({statut:'retire'}).eq('id',x.id);charger();});
+  else bouton(a,'Remettre en relecture',async function(){await sb.from('publications').update({statut:'en_attente'}).eq('id',x.id);charger();});
+  bouton(a,'Supprimer',async function(){if(!confirm('Supprimer définitivement « '+x.titre+' » ?'))return;
+   await sb.from('publications').delete().eq('id',x.id);charger();},'suppr');
+  d.appendChild(a);L.appendChild(d);});
+}
+function bouton(p,t,f,c){var b=document.createElement('button');b.type='button';b.textContent=t;if(c)b.className=c;b.onclick=f;p.appendChild(b);}
+
+function ouvrir(x){
+ edition=x||null; $('v-form').hidden=false; $('m-pub').className='msg';
+ $('f-titre-h').textContent=x?'Modifier la publication':'Nouvelle publication';
+ $('b-envoyer').textContent=x?'Enregistrer et renvoyer en relecture':'Envoyer en relecture';
+ $('f-titre').value=x?x.titre:''; $('f-cat').value=x?x.categorie:'spectacle'; $('f-lien').value=x?x.lien:'';
+ $('f-debut').value=x?local(x.date_debut):''; $('f-fin').value=x?local(x.date_fin):'';
+ $('f-lieu').value=x?x.lieu:''; $('f-adresse').value=x?x.adresse:''; $('f-cp').value=x?x.code_postal:''; $('f-ville').value=x?x.ville:'Paris';
+ $('f-gratuit').checked=x?x.gratuit:false; $('f-prix').value=x&&x.prix_min!=null?x.prix_min:''; $('f-tarif').value=x?x.tarif:'';
+ $('f-desc').value=x?x.description:''; $('f-image').value=''; $('f-certif').checked=false;
+ $('f-image-actuelle').textContent=x&&x.image_url?'Image actuelle conservée si vous n’en envoyez pas de nouvelle.':'';
+ majPrix(); $('v-form').scrollIntoView({behavior:'smooth'});
+}
+function majPrix(){$('z-prix').hidden=$('f-gratuit').checked;}
+$('f-gratuit').onchange=majPrix;
+$('b-nouvelle').onclick=function(){ouvrir(null)};
+$('b-annuler').onclick=function(){$('v-form').hidden=true;};
+
+$('f-pub').onsubmit=async function(ev){ev.preventDefault();
+ var deb=$('f-debut').value, fin=$('f-fin').value;
+ if(fin&&fin<deb){msg('m-pub','La fin doit être après le début.',0);return;}
+ var lien=$('f-lien').value.trim(); if(lien&&lien.indexOf('https://')!==0){msg('m-pub','Le lien doit commencer par https://',0);return;}
+ $('b-envoyer').disabled=true;
+ try{
+  var img=edition?edition.image_url:'';
+  var f=$('f-image').files[0];
+  if(f){
+   if(f.size>3145728)throw new Error('Image trop lourde (3 Mo max.)');
+   var ext=(f.type.split('/')[1]||'jpg').replace('jpeg','jpg');
+   var chemin=moi.id+'/'+Date.now()+'.'+ext;
+   var up=await sb.storage.from('affiches').upload(chemin,f,{contentType:f.type});
+   if(up.error)throw up.error;
+   img=sb.storage.from('affiches').getPublicUrl(chemin).data.publicUrl;
+  }
+  var gr=$('f-gratuit').checked, prix=$('f-prix').value;
+  var d={titre:$('f-titre').value.trim(),categorie:$('f-cat').value,lien:lien,
+   date_debut:new Date(deb).toISOString(),date_fin:fin?new Date(fin).toISOString():null,
+   lieu:$('f-lieu').value.trim(),adresse:$('f-adresse').value.trim(),code_postal:$('f-cp').value.trim(),ville:$('f-ville').value.trim(),
+   gratuit:gr,prix_min:gr||prix===''?null:Number(prix),tarif:gr?'':$('f-tarif').value.trim(),
+   description:$('f-desc').value.trim(),image_url:img||'',statut:'en_attente'};
+  var r=edition?await sb.from('publications').update(d).eq('id',edition.id):await sb.from('publications').insert(d);
+  if(r.error)throw r.error;
+  $('v-form').hidden=true; charger();
+  msg('m-pub','Envoyé ! Relecture sous 48 h ouvrées.',1);
+  alert('Publication envoyée en relecture. Vous verrez son statut changer dans votre liste.');
+ }catch(err){msg('m-pub','Envoi impossible : '+(err.message||err),0);}
+ $('b-envoyer').disabled=false;
+};
+sb.auth.onAuthStateChange(function(evt){if(evt==='SIGNED_IN'&&!moi)demarrer();});
+demarrer();
+})();
+</script>
+</body>
+</html>
